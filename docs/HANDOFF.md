@@ -18,7 +18,8 @@
 - 以 `node tools/prepare-preview.mjs` 產生 `offline.html`（內嵌完整 MIT `LICENSE`、無網路請求、保留 `#feedback` 白名單連結），並已於 `file://` 無頭瀏覽器實測運作正常。
 
 ## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
-- 投遞模式：依 `publish-app.mjs fr-preavis-lettre --publish --queue` 排入公關 `webApps` 佇列（適用地區代碼 `FR`，建議 `data-region="FR"` 與低調 `Beta` 標記）。
+- Local 清單：`catalog.local` 已登記 `fr-preavis-lettre`（`"Préavis & Lettre de Congé (FR)"`）；因背景目錄服務 `127.0.0.1:4417` 未常駐啟動，`catalog.mjs --refresh` 待開啟 `4417` 服務時自動刷新。
+- GitHub 公開目錄：已透過 `publish-app.mjs fr-preavis-lettre --publish --queue` 投遞至公關 `webApps` 佇列（適用地區代碼 `FR`，請公關收錄時加上 `data-region="FR"` 與低調 `Beta` 標記）。
 
 ## 本機預覽、測試、建置及發布指令
 ```powershell
@@ -32,6 +33,7 @@ node ..\webapp-kit\tools\stability-smoke.mjs fr-preavis-lettre
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
 - 儲存庫：`peterkuo/fr-preavis-lettre`（`main` 分支根目錄 Pages）
 - 正式網址：`https://peterkuo.github.io/fr-preavis-lettre/`
+- Pages 部署紀錄：Deployment ID `8855964477`（`state: "success"`, `pages.status: "built"`，初始部署提交 `b5f429af735ffa48e2ec294f4bb917d89eada07d`）。註：本機網路對 `peterkuo.github.io:443` 直連逾時，Pages 狀態係經 GitHub REST API 核實。
 - 備註：因目前本機 `gh` OAuth Token 未包含 `workflow` 權限（僅 `gist, read:org, repo`），首版提交略過 `.github/workflows/verify.yml` 以確保順利推送 `main`；若日後需要 GitHub Actions CI，可先執行 `gh auth refresh -s workflow` 再補回工作流程檔。
 
 ## 已測項目與結果、實機待測項目

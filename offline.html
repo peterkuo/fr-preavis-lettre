@@ -1,0 +1,1925 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Determine 1-month (Zone Tendue / statutory grounds) vs 3-month French rental notice under Loi Alur and generate a formal LRAR termination letter offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="France Lease Notice &amp; LRAR Letter (FR)">
+  <meta property="og:description" content="Determine 1-month vs 3-month French rental notice under Loi Alur and print a formal Lettre de congé for LRAR.">
+  <title>France Lease Notice (FR)</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --surface-alt: #efede4;
+  --ink: #24303a;
+  --ink-soft: #56636e;
+  --accent: #2c4257;
+  --accent-ink: #ffffff;
+  --seal: #b8503c;
+  --line: #dcd9ce;
+  --radius: 12px;
+  --tap-min: 44px;
+  font: 100%/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box; }
+
+/* Keep the backdrop full-bleed and the header below the upper blur. */
+:root { --top-gap: 40px; }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px); }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px; }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+}
+
+main {
+  width: min(100%, 74rem);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  min-width: 0;
+}
+
+.brand strong {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.meta-line {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  user-select: text;
+}
+
+.byline {
+  opacity: 0.85;
+}
+
+.header-tools {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+button,
+select,
+input,
+#offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border-radius: var(--radius);
+  color: var(--ink);
+}
+
+button,
+select,
+#offline {
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+  padding: 8px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+select,
+input {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 9px 11px;
+  font-size: 0.96rem;
+}
+
+#language {
+  width: auto;
+  min-width: max(7.4rem, 112px);
+  max-width: 100%;
+  white-space: nowrap;
+  background: var(--surface-alt);
+  font-size: 0.95rem;
+}
+
+#help {
+  padding: 8px 14px;
+  font-weight: 600;
+}
+
+button:active { filter: brightness(0.92); }
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.region-pill {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+  padding: 6px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  align-self: flex-start;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  }
+}
+
+.controls-col,
+.letter-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+h3 {
+  margin: 1rem 0 0.25rem;
+  font-size: 0.98rem;
+}
+
+p {
+  margin: 0.25rem 0;
+}
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mini-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.field-label {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.seg-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.seg-three {
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 480px) {
+  .seg-three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.seg-btn {
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  font-size: 0.92rem;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.seg-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.date-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.date-row input {
+  flex: 1 1 auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.secondary-btn {
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  font-size: 0.92rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.primary-btn {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 1px solid var(--accent);
+  font-weight: 600;
+}
+
+.danger-ghost-btn {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--seal);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.hint-text {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+
+.hint-text[data-match="yes"] {
+  color: #265947;
+  font-weight: 500;
+}
+
+.result-card {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.result-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.notice-badge {
+  display: inline-block;
+  font-size: 1.55rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  color: var(--accent);
+}
+
+.notice-badge[data-months="1"] {
+  color: #245a46;
+}
+
+.legal-basis {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.result-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px 14px;
+  margin: 0;
+}
+
+@media (min-width: 480px) {
+  .result-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.result-grid dt {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+.result-grid dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+  font-size: 0.96rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.proof-row {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px 12px;
+}
+
+@media (min-width: 520px) {
+  .form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .field-wide {
+    grid-column: 1 / -1;
+  }
+}
+
+.letter-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.letter-sheet {
+  background: #ffffff;
+  color: #1c242b;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 20px 18px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+@media (min-width: 520px) {
+  .letter-sheet {
+    padding: 28px 30px;
+  }
+}
+
+.letter-sender {
+  margin-bottom: 14px;
+}
+
+.letter-recipient {
+  margin: 0 0 18px auto;
+  max-width: 62%;
+  text-align: left;
+}
+
+.letter-meta {
+  margin-bottom: 14px;
+  font-weight: 600;
+}
+
+.letter-place-date {
+  text-align: right;
+  margin-bottom: 16px;
+}
+
+.letter-subject {
+  margin-bottom: 16px;
+  font-weight: 700;
+}
+
+.letter-body p {
+  margin: 0 0 11px;
+}
+
+.letter-sign {
+  margin-top: 22px;
+  margin-left: auto;
+  max-width: 55%;
+}
+
+.action-bar {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+@media (min-width: 460px) {
+  .action-bar {
+    grid-template-columns: 1.4fr 1fr 1fr;
+  }
+}
+
+dialog {
+  color: inherit;
+  width: min(92vw, 32rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+
+dialog::backdrop { background: #1e27304d; }
+
+dialog form {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.help-section {
+  margin-bottom: 14px;
+  font-size: 0.93rem;
+}
+
+.help-section p {
+  color: var(--ink-soft);
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+
+#offline {
+  display: block;
+  margin-top: 1rem;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  font-size: 0.92rem;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+footer a,
+summary {
+  color: var(--accent);
+  cursor: pointer;
+}
+
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#update[hidden] { display: none; }
+#update {
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  overflow-wrap: anywhere;
+}
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) {
+  display: block;
+  margin-block: 6px;
+  font-size: 0.94rem;
+}
+
+#versions {
+  margin-block: 1rem;
+  border-block: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+#versions summary {
+  display: list-item;
+  margin: 0;
+  padding-block: 12px;
+  min-height: 46px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.94rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--ink-soft); }
+#pastVersions a,
+#allVersions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  color: inherit;
+  background: var(--surface-alt);
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 12px;
+  min-width: 48px;
+  min-height: 44px;
+  text-align: center;
+  touch-action: manipulation;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+#pastVersions a:active { opacity: 0.72; }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.94rem;
+  max-width: min(92vw, 26rem);
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+#toast:not(:popover-open):not(.show) {
+  display: none;
+}
+
+#toast:popover-open,
+#toast.show {
+  opacity: 1;
+}
+
+#toastUndo {
+  pointer-events: auto;
+  min-width: 44px;
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #ffffff55;
+  background: transparent;
+  color: var(--surface);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+#toastUndo[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  @page { size: A4; margin: 18mm 20mm; }
+  body {
+    padding: 0;
+    background: #ffffff;
+    display: block;
+  }
+  .topbar,
+  .region-pill,
+  .controls-col,
+  .letter-head,
+  .action-bar,
+  dialog,
+  #toast {
+    display: none !important;
+  }
+  .workspace {
+    display: block;
+  }
+  .card.letter-card {
+    border: 0;
+    padding: 0;
+    background: #ffffff;
+  }
+  .letter-sheet {
+    border: 0;
+    padding: 0;
+    font-size: 11pt;
+    line-height: 1.5;
+    color: #000000;
+  }
+}
+</style>
+</head>
+<body>
+  <main data-region="FR">
+    <header class="topbar">
+      <div class="brand">
+        <strong data-text="appTitle">France Lease Notice</strong>
+        <span class="meta-line" dir="ltr"><small id="version"></small> <small class="byline">by TaiOne</small></span>
+      </div>
+      <div class="header-tools">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <p class="region-pill" data-text="regionTag">France · Loi du 6 juillet 1989 (Loi Alur) · Main residence</p>
+
+    <div class="workspace">
+      <div class="controls-col">
+        <section class="card" aria-labelledby="calcHeading">
+          <h2 id="calcHeading" data-text="calcHeading">1. Notice period (Préavis)</h2>
+
+          <div class="field">
+            <span class="field-label" data-text="leaseTypeLabel">Lease type</span>
+            <div class="seg-group" role="group" aria-labelledby="leaseTypeLabelRef">
+              <span id="leaseTypeLabelRef" class="sr-only" data-text="leaseTypeLabel">Lease type</span>
+              <button id="bailVide" type="button" class="seg-btn" aria-pressed="true" data-text="leaseUnfurnished">Unfurnished (Vide)</button>
+              <button id="bailMeuble" type="button" class="seg-btn" aria-pressed="false" data-text="leaseFurnished">Furnished (Meublé)</button>
+            </div>
+          </div>
+
+          <div class="field" id="motifField">
+            <label class="field-label" for="motif" data-text="motifLabel">Reduced-notice ground (1 month)</label>
+            <select id="motif">
+              <option value="none" data-text="motifNone">Standard notice (no reduced ground — 3 months)</option>
+              <option value="zone_tendue" data-text="motifZoneTendue">Zone tendue (high-demand municipality)</option>
+              <option value="first_job" data-text="motifFirstJob">First job (Premier emploi)</option>
+              <option value="transfer" data-text="motifTransfer">Job transfer (Mutation professionnelle)</option>
+              <option value="job_loss" data-text="motifJobLoss">Involuntary job loss (Perte d’emploi)</option>
+              <option value="new_job" data-text="motifNewJobAfterLoss">New job after job loss (Nouvel emploi)</option>
+              <option value="health" data-text="motifHealth">Health condition (Certificat médical)</option>
+              <option value="rsa_aah" data-text="motifRsaAah">RSA or AAH benefit recipient</option>
+              <option value="social_housing" data-text="motifSocialHousing">Social housing allocation (Logement social)</option>
+              <option value="violence" data-text="motifDomesticViolence">Domestic violence protection order</option>
+            </select>
+            <p id="furnishedHint" class="hint-text" hidden data-text="furnishedAutoHint">Furnished main residences always require a 1-month notice (Art. 25-8), with no justification needed.</p>
+          </div>
+
+          <div class="field" id="zoneHelperField">
+            <label class="field-label" for="zoneQuery" data-text="zoneHelperLabel">Quick Zone Tendue check (optional city or postal code)</label>
+            <input id="zoneQuery" type="text" autocomplete="off" data-placeholder="zoneHelperPlaceholder" placeholder="e.g. 75011, Lyon, Bordeaux…">
+            <p id="zoneStatus" class="hint-text"></p>
+          </div>
+
+          <div class="field">
+            <span class="field-label" data-text="deliveryLabel">Delivery method</span>
+            <div class="seg-group seg-three" role="group" aria-labelledby="deliveryLabelRef">
+              <span id="deliveryLabelRef" class="sr-only" data-text="deliveryLabel">Delivery method</span>
+              <button id="modeLrar" type="button" class="seg-btn" aria-pressed="true" data-text="deliveryLrar">Registered mail (LRAR)</button>
+              <button id="modeHand" type="button" class="seg-btn" aria-pressed="false" data-text="deliveryHand">Hand delivery (récépissé)</button>
+              <button id="modeBailiff" type="button" class="seg-btn" aria-pressed="false" data-text="deliveryBailiff">Bailiff (Commissaire de justice)</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="receiptDate" data-text="receiptDateLabel">Expected landlord receipt date</label>
+            <div class="date-row">
+              <input id="receiptDate" type="date">
+              <button id="setToday" type="button" class="secondary-btn" data-text="todayBtn">Today</button>
+            </div>
+          </div>
+
+          <div id="resultCard" class="result-card" aria-live="polite">
+            <div class="result-top">
+              <output id="noticeBadge" class="notice-badge">3 months</output>
+              <span id="legalBasis" class="legal-basis">Art. 15 I · Loi 89-462</span>
+            </div>
+            <dl class="result-grid">
+              <div>
+                <dt data-text="resultEndLabel">End of notice period</dt>
+                <dd id="endDateDisplay" class="num-val">—</dd>
+              </div>
+              <div>
+                <dt data-text="resultSendByLabel">Suggested send date</dt>
+                <dd id="sendByDisplay" class="num-val">—</dd>
+              </div>
+            </dl>
+            <p class="proof-row"><strong data-text="resultProofLabel">Required proof (justificatif)</strong>: <span id="proofNote"></span></p>
+            <p class="hint-text" data-text="resultProrataNote"></p>
+            <p class="disclaimer" data-text="disclaimerShort"></p>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="letterFormHeading">
+          <div class="section-head">
+            <h2 id="letterFormHeading" data-text="letterFormHeading">2. Parties &amp; property details</h2>
+            <div class="mini-actions">
+              <button id="loadSample" type="button" class="secondary-btn" data-text="loadSample">Load sample</button>
+              <button id="reset" type="button" class="danger-ghost-btn" data-text="clear">Clear</button>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <label class="field">
+              <span class="field-label" data-text="tenantNameLabel">Tenant full name</span>
+              <input id="tenantName" type="text" data-placeholder="tenantNamePlaceholder" placeholder="Camille Laurent">
+            </label>
+            <label class="field">
+              <span class="field-label" data-text="coTenantLabel">Co-tenant (optional)</span>
+              <input id="coTenantName" type="text" data-placeholder="coTenantPlaceholder" placeholder="Alex Martin">
+            </label>
+            <label class="field field-wide">
+              <span class="field-label" data-text="propertyAddrLabel">Rented property street address</span>
+              <input id="propertyAddr" type="text" data-placeholder="propertyAddrPlaceholder" placeholder="14 rue Oberkampf, Appt 4">
+            </label>
+            <label class="field">
+              <span class="field-label" data-text="propertyCityLabel">Property postal code &amp; city</span>
+              <input id="propertyCity" type="text" data-placeholder="propertyCityPlaceholder" placeholder="75011 Paris">
+            </label>
+            <label class="field">
+              <span class="field-label" data-text="leaseDateLabel">Lease start date (optional)</span>
+              <input id="leaseDate" type="date">
+            </label>
+            <label class="field field-wide">
+              <span class="field-label" data-text="landlordNameLabel">Landlord or agency name</span>
+              <input id="landlordName" type="text" data-placeholder="landlordNamePlaceholder" placeholder="Agence Bastille Immobilier">
+            </label>
+            <label class="field field-wide">
+              <span class="field-label" data-text="landlordAddrLabel">Landlord / agency street address</span>
+              <input id="landlordAddr" type="text" data-placeholder="landlordAddrPlaceholder" placeholder="28 boulevard Voltaire">
+            </label>
+            <label class="field">
+              <span class="field-label" data-text="landlordCityLabel">Landlord postal code &amp; city</span>
+              <input id="landlordCity" type="text" data-placeholder="landlordCityPlaceholder" placeholder="75011 Paris">
+            </label>
+            <label class="field">
+              <span class="field-label" data-text="keysDateLabel">Preferred key handover (optional)</span>
+              <input id="keysDate" type="date">
+            </label>
+            <label class="field">
+              <span class="field-label" data-text="salutationLabel">Recipient greeting</span>
+              <select id="salutation">
+                <option value="Madame, Monsieur," data-text="salutationBoth">Madame, Monsieur,</option>
+                <option value="Madame," data-text="salutationMadam">Madame,</option>
+                <option value="Monsieur," data-text="salutationSir">Monsieur,</option>
+              </select>
+            </label>
+          </div>
+        </section>
+      </div>
+
+      <div class="letter-col">
+        <section class="card letter-card" aria-labelledby="previewHeading">
+          <div class="letter-head">
+            <h2 id="previewHeading" data-text="previewHeading">3. Formal LRAR letter (ready to send)</h2>
+            <p class="hint-text" data-text="letterLanguageNote">Kept in formal French as required by French landlords and agencies.</p>
+          </div>
+
+          <article id="letterSheet" class="letter-sheet" lang="fr" dir="ltr" aria-live="polite"></article>
+
+          <div class="action-bar">
+            <button id="copyLetter" type="button" class="primary-btn" data-text="copyBtn">Copy letter</button>
+            <button id="printLetter" type="button" class="secondary-btn" data-text="printBtn">Print / PDF</button>
+            <button id="shareConfig" type="button" class="secondary-btn" data-text="shareBtn">Share rule</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <div class="help-section">
+      <h3 data-text="helpLegalTitle">Legal rules &amp; deadlines (France)</h3>
+      <p data-text="helpLegalBody"></p>
+      <h3 data-text="helpLrarTitle">How notice dates work</h3>
+      <p data-text="helpLrarBody"></p>
+      <h3 data-text="helpPrivacyTitle">100% local &amp; zero upload</h3>
+      <p data-text="helpPrivacyBody"></p>
+      <h3 data-text="helpShortcutsTitle">Share rule &amp; multi-property use</h3>
+      <p data-text="helpShortcutsBody"></p>
+      <button id="copyLink" type="button" class="secondary-btn" data-text="copyLinkBtn">Copy current rule link</button>
+      <h3 data-text="helpDisclaimerTitle">Disclaimer</h3>
+      <p data-text="helpDisclaimerBody"></p>
+    </div>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=fr-preavis-lettre&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" hidden data-text="undoBtn">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// Class (A) FR-only legal notice tool: UI supports target native French (fr) + English (en),
+// with all other browser languages falling back safely to English.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "France Lease Notice",
+    "regionTag": "France · Loi du 6 juillet 1989 (Loi Alur) · Main residence",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+
+    "calcHeading": "1. Notice period (Préavis)",
+    "leaseTypeLabel": "Lease type",
+    "leaseUnfurnished": "Unfurnished (Vide)",
+    "leaseFurnished": "Furnished (Meublé)",
+    "motifLabel": "Reduced-notice ground (1 month)",
+    "motifNone": "Standard notice (no reduced ground — 3 months)",
+    "motifZoneTendue": "Zone tendue (high-demand municipality)",
+    "motifFirstJob": "First job (Premier emploi)",
+    "motifTransfer": "Job transfer (Mutation professionnelle)",
+    "motifJobLoss": "Involuntary job loss (Perte d’emploi)",
+    "motifNewJobAfterLoss": "New job after job loss (Nouvel emploi)",
+    "motifHealth": "Health condition (Certificat médical)",
+    "motifRsaAah": "RSA or AAH benefit recipient",
+    "motifSocialHousing": "Social housing allocation (Logement social)",
+    "motifDomesticViolence": "Domestic violence protection order",
+    "furnishedAutoHint": "Furnished main residences always require a 1-month notice (Art. 25-8), with no justification needed.",
+    "zoneHelperLabel": "Quick Zone Tendue check (optional city or postal code)",
+    "zoneHelperPlaceholder": "e.g. 75011, Lyon, Bordeaux…",
+    "zoneMatchYes": "Listed among major Zone Tendue municipalities (verify decree on service-public.fr).",
+    "zoneMatchUnknown": "Not in the built-in shortlist (3,600+ communes qualify — verify on service-public.fr).",
+    "zoneMatchEmpty": "Paris (75) and 92/93/94 are 100% Zone Tendue; check official simulator for other towns.",
+    "deliveryLabel": "Delivery method",
+    "deliveryLrar": "Registered mail (LRAR)",
+    "deliveryHand": "Hand delivery (récépissé)",
+    "deliveryBailiff": "Bailiff (Commissaire de justice)",
+    "receiptDateLabel": "Expected landlord receipt date",
+    "todayBtn": "Today",
+
+    "resultDuration1": "1 month",
+    "resultDuration3": "3 months",
+    "resultEndLabel": "End of notice period",
+    "resultSendByLabel": "Suggested send date",
+    "resultSendSameDay": "Same day (upon signature)",
+    "resultSendPostal": "{date} (~3 business days before receipt)",
+    "resultProofLabel": "Required proof (justificatif)",
+    "resultProofNone": "No proof required.",
+    "resultProrataNote": "Notice runs calendar date-to-date from landlord receipt. Final month rent is prorated up to end date (unless re-let earlier).",
+    "disclaimerShort": "Local estimation only — not formal legal advice. Based on Loi n° 89-462 (Loi Alur, Art. 15 & 25-8) and Décret n° 2023-822.",
+
+    "letterFormHeading": "2. Parties & property details",
+    "loadSample": "Load sample",
+    "tenantNameLabel": "Tenant full name",
+    "tenantNamePlaceholder": "Camille Laurent",
+    "coTenantLabel": "Co-tenant (optional)",
+    "coTenantPlaceholder": "Alex Martin",
+    "propertyAddrLabel": "Rented property street address",
+    "propertyAddrPlaceholder": "14 rue Oberkampf, Appt 4",
+    "propertyCityLabel": "Property postal code & city",
+    "propertyCityPlaceholder": "75011 Paris",
+    "landlordNameLabel": "Landlord or agency name",
+    "landlordNamePlaceholder": "Agence Bastille Immobilier",
+    "landlordAddrLabel": "Landlord / agency street address",
+    "landlordAddrPlaceholder": "28 boulevard Voltaire",
+    "landlordCityLabel": "Landlord postal code & city",
+    "landlordCityPlaceholder": "75011 Paris",
+    "leaseDateLabel": "Lease start date (optional)",
+    "keysDateLabel": "Preferred key handover (optional)",
+    "salutationLabel": "Recipient greeting",
+    "salutationBoth": "Madame, Monsieur,",
+    "salutationMadam": "Madame,",
+    "salutationSir": "Monsieur,",
+
+    "previewHeading": "3. Formal LRAR letter (ready to send)",
+    "letterLanguageNote": "Kept in formal French as required by French landlords and agencies.",
+    "copyBtn": "Copy letter",
+    "printBtn": "Print / PDF",
+    "shareBtn": "Share rule",
+    "copiedToast": "Formal French letter copied.",
+    "copyFailedToast": "Copy failed — select and copy text from the letter preview.",
+    "sampleLoadedToast": "Sample details loaded.",
+    "clearedToast": "Fields cleared.",
+    "undoBtn": "Undo",
+    "sharedToast": "Notice summary shared.",
+    "shareCopiedToast": "Shareable summary copied to clipboard.",
+    "copyLinkBtn": "Copy current rule link",
+    "linkCopiedToast": "Rule link copied.",
+
+    "helpLegalTitle": "Legal rules & deadlines (France)",
+    "helpLegalBody": "Under Loi n° 89-462 du 6 juillet 1989 (amended by Loi Alur & Loi Macron), furnished main residences have a 1-month notice (Art. 25-8). Unfurnished leases have a 3-month notice, reduced to 1 month (Art. 15 I) for Zone Tendue (Décret n° 2013-392 & 2023-822) or statutory personal/work grounds—provided the ground is stated and proof is attached.",
+    "helpLrarTitle": "How notice dates work",
+    "helpLrarBody": "The period starts on the day the landlord signs/receives the LRAR (not the mailing day) and ends calendar date-to-date (Art. 641 CPC). Keep your postal receipt and a copy of the signed letter. Security deposit return is 1 month if checkout inventory matches entry, otherwise 2 months (Art. 22).",
+    "helpPrivacyTitle": "100% local & zero upload",
+    "helpPrivacyBody": "Everything runs locally in your browser. Names and addresses stay on your device only and are never uploaded or placed in shared URLs.",
+    "helpShortcutsTitle": "Share rule & multi-property use",
+    "helpShortcutsBody": "Copy a link containing only your lease type and notice ground (never personal names or addresses). On iPhone/iPad, adding multiple home screen shortcuts keeps separate local drafts.",
+    "helpDisclaimerTitle": "Disclaimer",
+    "helpDisclaimerBody": "This tool provides local estimation and a standard template for informational purposes only. It is not formal legal advice. Verify your municipality on service-public.fr/simulateur/calcul/zones-tendues."
+  },
+  "fr": {
+    "name": "Français",
+    "appTitle": "Préavis & Lettre de Congé",
+    "regionTag": "France · Loi du 6 juillet 1989 (Loi Alur) · Résidence principale",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "feedback": "Signaler un bug / suggestion / idée",
+    "clear": "Effacer",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+
+    "calcHeading": "1. Calcul du préavis",
+    "leaseTypeLabel": "Type de bail",
+    "leaseUnfurnished": "Non meublé (vide)",
+    "leaseFurnished": "Meublé",
+    "motifLabel": "Motif de préavis réduit (1 mois)",
+    "motifNone": "Aucun motif réduit — préavis standard de 3 mois",
+    "motifZoneTendue": "Logement situé en zone tendue",
+    "motifFirstJob": "Obtention d’un premier emploi",
+    "motifTransfer": "Mutation professionnelle",
+    "motifJobLoss": "Perte d’emploi (licenciement, fin CDD, rupture conv.)",
+    "motifNewJobAfterLoss": "Nouvel emploi consécutif à une perte d’emploi",
+    "motifHealth": "État de santé justifiant un changement de domicile",
+    "motifRsaAah": "Bénéficiaire du RSA ou de l’AAH",
+    "motifSocialHousing": "Attribution d’un logement social",
+    "motifDomesticViolence": "Violences au sein du couple (ordonnance de protection)",
+    "furnishedAutoHint": "En bail meublé (résidence principale), le préavis est toujours d’1 mois sans motif à justifier (art. 25-8).",
+    "zoneHelperLabel": "Vérification rapide Zone Tendue (ville ou code postal, indicatif)",
+    "zoneHelperPlaceholder": "ex. 75011, Lyon, Bordeaux…",
+    "zoneMatchYes": "Commune présente dans la liste principale des zones tendues (à vérifier sur service-public.fr).",
+    "zoneMatchUnknown": "Absente de l’index rapide (plus de 3 600 communes concernées — vérifiez sur service-public.fr).",
+    "zoneMatchEmpty": "Paris (75) et 92/93/94 sont intégralement en zone tendue ; vérifiez les autres communes.",
+    "deliveryLabel": "Mode d’envoi du congé",
+    "deliveryLrar": "LRAR (recommandé AR)",
+    "deliveryHand": "Main propre (contre récépissé)",
+    "deliveryBailiff": "Commissaire de justice",
+    "receiptDateLabel": "Date de réception estimée par le bailleur",
+    "todayBtn": "Aujourd’hui",
+
+    "resultDuration1": "1 mois",
+    "resultDuration3": "3 mois",
+    "resultEndLabel": "Fin estimée du préavis",
+    "resultSendByLabel": "Envoi conseillé",
+    "resultSendSameDay": "Le jour même (signature du récépissé)",
+    "resultSendPostal": "Au plus tard le {date} (~3 j. ouvrés avant réception)",
+    "resultProofLabel": "Justificatif à joindre impérativement",
+    "resultProofNone": "Aucun justificatif requis.",
+    "resultProrataNote": "Le délai court de date à date à compter de la réception par le bailleur. Dernier loyer dû au prorata temporis (sauf relocation anticipée).",
+    "disclaimerShort": "Simulation locale à titre purement indicatif — ne constitue pas un conseil juridique (Loi n° 89-462 art. 15 & 25-8, Décret n° 2023-822).",
+
+    "letterFormHeading": "2. Coordonnées pour la lettre",
+    "loadSample": "Charger un exemple",
+    "tenantNameLabel": "Nom et prénom du locataire",
+    "tenantNamePlaceholder": "Camille Laurent",
+    "coTenantLabel": "Cotitulaire du bail (optionnel)",
+    "coTenantPlaceholder": "Alex Martin",
+    "propertyAddrLabel": "Adresse du logement loué",
+    "propertyAddrPlaceholder": "14 rue Oberkampf, Appt 4",
+    "propertyCityLabel": "Code postal et ville du logement",
+    "propertyCityPlaceholder": "75011 Paris",
+    "landlordNameLabel": "Nom du bailleur ou de l’agence",
+    "landlordNamePlaceholder": "Agence Bastille Immobilier",
+    "landlordAddrLabel": "Adresse du bailleur / de l’agence",
+    "landlordAddrPlaceholder": "28 boulevard Voltaire",
+    "landlordCityLabel": "Code postal et ville du bailleur",
+    "landlordCityPlaceholder": "75011 Paris",
+    "leaseDateLabel": "Date de signature du bail (optionnel)",
+    "keysDateLabel": "Date souhaitée remise des clés (optionnel)",
+    "salutationLabel": "Formule d’appel",
+    "salutationBoth": "Madame, Monsieur,",
+    "salutationMadam": "Madame,",
+    "salutationSir": "Monsieur,",
+
+    "previewHeading": "3. Lettre de congé prête pour LRAR",
+    "letterLanguageNote": "Lettre rédigée en français juridique conforme pour votre bailleur ou agence.",
+    "copyBtn": "Copier la lettre",
+    "printBtn": "Imprimer / PDF",
+    "shareBtn": "Partager la règle",
+    "copiedToast": "Lettre de congé copiée dans le presse-papiers.",
+    "copyFailedToast": "Copie impossible — sélectionnez directement le texte de l’aperçu.",
+    "sampleLoadedToast": "Exemple chargé.",
+    "clearedToast": "Champs effacés.",
+    "undoBtn": "Annuler",
+    "sharedToast": "Résumé partagé.",
+    "shareCopiedToast": "Résumé copié dans le presse-papiers.",
+    "copyLinkBtn": "Copier le lien de cette règle",
+    "linkCopiedToast": "Lien de règle copié.",
+
+    "helpLegalTitle": "Cadre légal en France",
+    "helpLegalBody": "Selon la loi n° 89-462 du 6 juillet 1989 (modifiée par les lois Alur et Macron), le préavis en location meublée est toujours d’1 mois (art. 25-8). En location vide, le préavis est de 3 mois, réduit à 1 mois (art. 15 I) en zone tendue (décrets n° 2013-392 et 2023-822) ou pour un motif légal précisé et justifié dès l’envoi du congé.",
+    "helpLrarTitle": "Décompte et dépôt de garantie",
+    "helpLrarBody": "Le préavis démarre le jour de la réception effective de la LRAR par le bailleur (et non à la date d’envoi) et s’achève de date à date (art. 641 CPC). Conservez l’avis de réception et une copie signée. Dépôt de garantie restitué sous 1 mois si l’état des lieux de sortie est conforme, sinon 2 mois (art. 22).",
+    "helpPrivacyTitle": "100 % local et sans envoi de données",
+    "helpPrivacyBody": "Tous les calculs et la mise en forme s’exécutent localement dans votre navigateur. Vos noms et adresses ne quittent jamais votre appareil et ne sont jamais inclus dans les liens partagés.",
+    "helpShortcutsTitle": "Liens directs & multi-dossiers",
+    "helpShortcutsBody": "Vous pouvez copier un lien contenant uniquement le type de bail et le motif (sans aucune donnée personnelle). Sur iPhone/iPad, ajouter plusieurs raccourcis sur l’écran d’accueil permet de garder des brouillons distincts.",
+    "helpDisclaimerTitle": "Avertissement",
+    "helpDisclaimerBody": "Outil local fourni à titre indicatif uniquement, ne constituant pas un avis juridique officiel. Vérifiez l’éligibilité exacte de votre commune sur service-public.fr/simulateur/calcul/zones-tendues."
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const LANG_STORAGE_KEY = 'fr-preavis-lettre.language';
+const STATE_STORAGE_KEY = 'fr-preavis-lettre.state.v1';
+const SCHEMA_VERSION = 1;
+
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const toastUndo = el('toastUndo');
+
+let toastTimer = 0;
+let undoSnapshot = null;
+
+function hideToast() {
+  clearTimeout(toastTimer);
+  toast.classList.remove('show');
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+  toastUndo.hidden = true;
+  undoSnapshot = null;
+}
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.undo) {
+    undoSnapshot = options.undo;
+    toastUndo.hidden = false;
+  } else {
+    undoSnapshot = null;
+    toastUndo.hidden = true;
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  const durationMs = options.durationMs ?? (options.undo ? 4200 : 1800);
+  toastTimer = setTimeout(hideToast, durationMs);
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem(LANG_STORAGE_KEY)); } catch {}
+
+el('version').textContent = (typeof RELEASE === 'string' ? RELEASE : 'v001') + ' · Beta';
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+// --- French Law (Loi n° 89-462 du 6 juillet 1989, Loi Alur & Décret 2023-822) ---
+const MOTIFS = {
+  none: {
+    months: 3,
+    proofFr: 'Aucun justificatif requis.',
+    proofEn: 'No proof required.',
+    clauseFr: ''
+  },
+  zone_tendue: {
+    months: 1,
+    proofFr: 'Copie du décret / justificatif attestant que la commune figure en zone tendue (art. 15 I al. 2).',
+    proofEn: 'Proof/reference that the municipality is classified as Zone Tendue (Art. 15 I para. 2).',
+    clauseFr: 'Le logement étant situé en zone tendue (décret n° 2013-392 modifié par le décret n° 2023-822), ce congé bénéficie du délai de préavis réduit à un (1) mois en application de l’article 15 I de la loi n° 89-462 du 6 juillet 1989. Vous trouverez ci-joint le justificatif correspondant.'
+  },
+  first_job: {
+    months: 1,
+    proofFr: 'Contrat de travail ou attestation d’employeur mentionnant le premier emploi (art. 15 I 2°).',
+    proofEn: 'Employment contract or employer letter proving your first job (Art. 15 I 2°).',
+    clauseFr: 'En raison de l’obtention de mon premier emploi, je bénéficie du délai de préavis réduit à un (1) mois conformément à l’article 15 I de la loi n° 89-462 du 6 juillet 1989. Vous trouverez ci-joint le justificatif correspondant.'
+  },
+  transfer: {
+    months: 1,
+    proofFr: 'Lettre ou avenant de mutation professionnelle de l’employeur (art. 15 I 1°).',
+    proofEn: 'Employer transfer letter or contract amendment (Art. 15 I 1°).',
+    clauseFr: 'En raison d’une mutation professionnelle, je bénéficie du délai de préavis réduit à un (1) mois conformément à l’article 15 I de la loi n° 89-462 du 6 juillet 1989. Vous trouverez ci-joint l’attestation correspondante.'
+  },
+  job_loss: {
+    months: 1,
+    proofFr: 'Lettre de licenciement, fin de CDD ou convention de rupture conventionnelle homologuée (hors démission) (art. 15 I 3°).',
+    proofEn: 'Termination letter, end of fixed-term contract, or rupture conventionnelle (voluntary resignation excluded).',
+    clauseFr: 'À la suite d’une perte d’emploi, je bénéficie du délai de préavis réduit à un (1) mois conformément à l’article 15 I de la loi n° 89-462 du 6 juillet 1989. Vous trouverez ci-joint le justificatif correspondant.'
+  },
+  new_job: {
+    months: 1,
+    proofFr: 'Justificatif de la perte d’emploi précédente et du nouveau contrat de travail (art. 15 I 4°).',
+    proofEn: 'Proof of prior job loss plus new employment contract during the same lease (Art. 15 I 4°).',
+    clauseFr: 'En raison d’un nouvel emploi consécutif à une perte d’emploi, je bénéficie du délai de préavis réduit à un (1) mois conformément à l’article 15 I de la loi n° 89-462 du 6 juillet 1989. Vous trouverez ci-joint les justificatifs correspondants.'
+  },
+  health: {
+    months: 1,
+    proofFr: 'Certificat médical constatant que l’état de santé justifie un changement de domicile (art. 15 I 5°).',
+    proofEn: 'Medical certificate stating that your health condition requires moving (Art. 15 I 5°).',
+    clauseFr: 'Mon état de santé justifiant un changement de domicile, je bénéficie du délai de préavis réduit à un (1) mois conformément à l’article 15 I de la loi n° 89-462 du 6 juillet 1989. Vous trouverez ci-joint le certificat médical correspondant.'
+  },
+  rsa_aah: {
+    months: 1,
+    proofFr: 'Attestation CAF/MSA récente confirmant le versement du RSA ou de l’AAH (art. 15 I 6°/7°).',
+    proofEn: 'Recent CAF/MSA certificate showing active RSA or AAH benefits (Art. 15 I 6°/7°).',
+    clauseFr: 'Étant bénéficiaire du RSA ou de l’AAH, je bénéficie du délai de préavis réduit à un (1) mois conformément à l’article 15 I de la loi n° 89-462 du 6 juillet 1989. Vous trouverez ci-joint l’attestation correspondante.'
+  },
+  social_housing: {
+    months: 1,
+    proofFr: 'Décision d’attribution d’un logement social visé à l’art. L. 831-1 du CCH (art. 15 I 8°).',
+    proofEn: 'Official social housing allocation notice (Art. 15 I 8°).',
+    clauseFr: 'En raison de l’attribution d’un logement social (art. L. 831-1 du CCH), je bénéficie du délai de préavis réduit à un (1) mois conformément à l’article 15 I de la loi n° 89-462 du 6 juillet 1989. Vous trouverez ci-joint la décision d’attribution.'
+  },
+  violence: {
+    months: 1,
+    proofFr: 'Copie de l’ordonnance de protection ou de la condamnation pénale (art. 15 I al. 2 bis).',
+    proofEn: 'Copy of protection order or criminal conviction (Art. 15 I).',
+    clauseFr: 'Conformément à l’article 15 I de la loi n° 89-462 du 6 juillet 1989, je bénéficie du délai de préavis réduit à un (1) mois et vous joins le justificatif requis.'
+  }
+};
+
+// Built-in shortlist of major Zone Tendue cities (Décret n° 2013-392 & Décret n° 2023-822)
+const ZONE_TENDUE_CITIES = new Set([
+  'paris', 'boulogne-billancourt', 'neuilly-sur-seine', 'levallois-perret', 'issy-les-moulineaux',
+  'clichy', 'nanterre', 'courbevoie', 'puteaux', 'asnieres-sur-seine', 'colombes', 'montrouge',
+  'saint-denis', 'montreuil', 'aubervilliers', 'bobigny', 'pantin', 'bagnolet', 'vincennes',
+  'creteil', 'vitry-sur-seine', 'ivry-sur-seine', 'saint-maur-des-fosses', 'champigny-sur-marne',
+  'versailles', 'saint-germain-en-laye', 'cergy', 'pontoise', 'argenteuil', 'evry', 'evry-courcouronnes',
+  'massy', 'palaiseau', 'meaux', 'melun', 'lyon', 'villeurbanne', 'venissieux', 'caluire-et-cuire',
+  'vaulx-en-velin', 'bron', 'marseille', 'aix-en-provence', 'aubagne', 'cassis', 'la ciotat',
+  'toulouse', 'blagnac', 'colomiers', 'tournefeuille', 'nice', 'cannes', 'antibes', 'cagnes-sur-mer',
+  'menton', 'saint-laurent-du-var', 'nantes', 'saint-herblain', 'reze', 'orvault', 'strasbourg',
+  'schiltigheim', 'illkirch-graffenstaden', 'montpellier', 'castelnau-le-lez', 'lattes', 'sete',
+  'bordeaux', 'merignac', 'pessac', 'talence', 'begles', 'arcachon', 'lille', 'villeneuve-d-ascq',
+  'roubaix', 'tourcoing', 'marcq-en-baroeul', 'lambersart', 'rennes', 'saint-malo', 'grenoble',
+  'saint-martin-d-heres', 'echirolles', 'toulon', 'la seyne-sur-mer', 'hyeres', 'frejus',
+  'saint-raphael', 'annecy', 'annemasse', 'thonon-les-bains', 'chambery', 'aix-les-bains',
+  'bayonne', 'biarritz', 'anglet', 'saint-jean-de-luz', 'la rochelle', 'ajaccio', 'bastia',
+  'porto-vecchio', 'vannes', 'lorient', 'quimper', 'caen', 'rouen', 'le havre', 'reims', 'dijon',
+  'besancon', 'clermont-ferrand', 'orleans', 'tours', 'angers', 'metz', 'nancy', 'perpignan',
+  'nimes', 'avignon', 'arles'
+]);
+
+const normalizeCity = str => String(str || '')
+  .normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '')
+  .toLowerCase()
+  .replace(/[’']/g, '-')
+  .trim();
+
+function checkZoneTendue(query) {
+  const clean = normalizeCity(query);
+  if (!clean) return 'empty';
+  const cpMatch = /\b(\d{5})\b/.exec(clean);
+  if (cpMatch) {
+    const dept = cpMatch[1].slice(0, 2);
+    if (['75', '92', '93', '94'].includes(dept)) return 'yes';
+  }
+  const tokens = clean.replace(/\b\d{5}\b/g, '').trim();
+  if (tokens) {
+    for (const city of ZONE_TENDUE_CITIES) {
+      if (tokens === city || tokens.includes(city)) return 'yes';
+    }
+  }
+  return 'unknown';
+}
+
+function todayISO(offsetDays = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() + offsetDays);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function parseISODate(str) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(str || ''));
+  if (!m) return null;
+  const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+  const check = new Date(y, mo - 1, d);
+  if (check.getFullYear() !== y || check.getMonth() !== mo - 1 || check.getDate() !== d) return null;
+  return { y, m: mo, d };
+}
+
+function formatISODate(y, m, d) {
+  return `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
+
+function addMonthsDateToDate(isoStr, months) {
+  const p = parseISODate(isoStr);
+  if (!p) return '';
+  const total = p.y * 12 + (p.m - 1) + months;
+  const ny = Math.floor(total / 12);
+  const nm = (total % 12) + 1;
+  const lastDay = new Date(ny, nm, 0).getDate();
+  return formatISODate(ny, nm, Math.min(p.d, lastDay));
+}
+
+function subtractBusinessDays(isoStr, days) {
+  const p = parseISODate(isoStr);
+  if (!p) return '';
+  const cur = new Date(p.y, p.m - 1, p.d);
+  let left = days;
+  while (left > 0) {
+    cur.setDate(cur.getDate() - 1);
+    const wd = cur.getDay();
+    if (wd !== 0 && wd !== 6) left--;
+  }
+  return formatISODate(cur.getFullYear(), cur.getMonth() + 1, cur.getDate());
+}
+
+function displayDate(isoStr, langCode) {
+  const p = parseISODate(isoStr);
+  if (!p) return '—';
+  const dt = new Date(p.y, p.m - 1, p.d);
+  try {
+    return new Intl.DateTimeFormat(langCode === 'fr' ? 'fr-FR' : 'en-GB', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    }).format(dt);
+  } catch {
+    return isoStr;
+  }
+}
+
+function defaultState() {
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    bail: 'vide',
+    motif: 'none',
+    mode: 'lrar',
+    receiptDate: todayISO(3),
+    zoneQuery: '',
+    tenantName: '',
+    coTenantName: '',
+    propertyAddr: '',
+    propertyCity: '',
+    landlordName: '',
+    landlordAddr: '',
+    landlordCity: '',
+    leaseDate: '',
+    keysDate: '',
+    salutation: 'Madame, Monsieur,'
+  };
+}
+
+let state = defaultState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STATE_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        const base = defaultState();
+        state = {
+          ...base,
+          bail: parsed.bail === 'meuble' ? 'meuble' : 'vide',
+          motif: Object.hasOwn(MOTIFS, parsed.motif) ? parsed.motif : 'none',
+          mode: ['lrar', 'main', 'huissier'].includes(parsed.mode) ? parsed.mode : 'lrar',
+          receiptDate: parseISODate(parsed.receiptDate) ? parsed.receiptDate : base.receiptDate,
+          zoneQuery: typeof parsed.zoneQuery === 'string' ? parsed.zoneQuery : '',
+          tenantName: typeof parsed.tenantName === 'string' ? parsed.tenantName : '',
+          coTenantName: typeof parsed.coTenantName === 'string' ? parsed.coTenantName : '',
+          propertyAddr: typeof parsed.propertyAddr === 'string' ? parsed.propertyAddr : '',
+          propertyCity: typeof parsed.propertyCity === 'string' ? parsed.propertyCity : '',
+          landlordName: typeof parsed.landlordName === 'string' ? parsed.landlordName : '',
+          landlordAddr: typeof parsed.landlordAddr === 'string' ? parsed.landlordAddr : '',
+          landlordCity: typeof parsed.landlordCity === 'string' ? parsed.landlordCity : '',
+          leaseDate: parseISODate(parsed.leaseDate) ? parsed.leaseDate : '',
+          keysDate: parseISODate(parsed.keysDate) ? parsed.keysDate : '',
+          salutation: ['Madame, Monsieur,', 'Madame,', 'Monsieur,'].includes(parsed.salutation)
+            ? parsed.salutation : 'Madame, Monsieur,'
+        };
+      }
+    }
+  } catch {
+    state = defaultState();
+  }
+
+  // Optional non-personal deep-link overrides (#bail=vide&motif=zone_tendue&mode=lrar)
+  if (location.hash && location.hash.length > 1) {
+    const hp = new URLSearchParams(location.hash.slice(1));
+    const b = hp.get('bail');
+    const m = hp.get('motif');
+    const md = hp.get('mode');
+    if (b === 'vide' || b === 'meuble') state.bail = b;
+    if (m && Object.hasOwn(MOTIFS, m)) state.motif = m;
+    if (md && ['lrar', 'main', 'huissier'].includes(md)) state.mode = md;
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify(state));
+  } catch {}
+}
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function computeNotice() {
+  if (state.bail === 'meuble') {
+    return {
+      months: 1,
+      article: 'Art. 25-8 · Loi 89-462',
+      motifKey: 'meuble',
+      endDate: addMonthsDateToDate(state.receiptDate, 1)
+    };
+  }
+  const m = MOTIFS[state.motif] || MOTIFS.none;
+  return {
+    months: m.months,
+    article: 'Art. 15 I · Loi 89-462',
+    motifKey: state.motif,
+    endDate: addMonthsDateToDate(state.receiptDate, m.months)
+  };
+}
+
+function extractCityName(cityLine) {
+  const cleaned = String(cityLine || '').replace(/\b\d{5}\b/g, '').trim();
+  return cleaned || '[Ville]';
+}
+
+function buildLetterText() {
+  const notice = computeNotice();
+  const monthsWords = notice.months === 1 ? '1 mois' : '3 mois';
+  const tenant = state.tenantName.trim() || '[Prénom Nom du locataire]';
+  const coTenant = state.coTenantName.trim();
+  const senderNames = coTenant ? `${tenant}\n${coTenant}` : tenant;
+  const propAddr = state.propertyAddr.trim() || '[Adresse du logement loué]';
+  const propCity = state.propertyCity.trim() || '[Code postal et Ville]';
+  const landlord = state.landlordName.trim() || '[Nom du bailleur ou de l’agence]';
+  const landlordAddr = state.landlordAddr.trim() || '[Adresse du bailleur]';
+  const landlordCity = state.landlordCity.trim() || '[Code postal et Ville]';
+  const cityOnly = extractCityName(state.propertyCity);
+  const todayFormatted = displayDate(todayISO(0), 'fr');
+
+  const deliveryHeading = state.mode === 'main'
+    ? 'Lettre remise en main propre contre récépissé'
+    : state.mode === 'huissier'
+      ? 'Notification par commissaire de justice'
+      : 'Lettre recommandée avec accusé de réception';
+
+  const bailLabelFr = state.bail === 'meuble' ? 'meublé' : 'non meublé';
+  const leaseRef = state.leaseDate
+    ? ` signé le ${displayDate(state.leaseDate, 'fr')}`
+    : '';
+
+  const p1 = `Par la présente, ${coTenant ? 'nous vous donnons' : 'je vous donne'} congé du logement ${bailLabelFr} situé au ${propAddr}, ${propCity}, occupé en vertu du contrat de bail${leaseRef}.`;
+
+  let p2;
+  if (state.bail === 'meuble') {
+    p2 = `Conformément à l’article 25-8 de la loi n° 89-462 du 6 juillet 1989, ce congé est donné avec un délai de préavis d’un (1) mois à compter de la réception de la présente.`;
+  } else if (notice.months === 1) {
+    const motifClause = MOTIFS[state.motif]?.clauseFr || '';
+    p2 = `${motifClause} Le délai de préavis d’un (1) mois prendra effet à compter de la réception de la présente.`;
+  } else {
+    p2 = `Conformément à l’article 15 I de la loi n° 89-462 du 6 juillet 1989, le délai de préavis légal est de trois (3) mois à compter de la réception de la présente.`;
+  }
+
+  const endLine = notice.endDate
+    ? ` Sous réserve de la date effective de réception, le préavis s’achèvera donc vers le ${displayDate(notice.endDate, 'fr')}.`
+    : '';
+
+  const keysLine = state.keysDate
+    ? `À cet effet, ${coTenant ? 'nous vous proposons' : 'je vous propose'} d’effectuer l’état des lieux de sortie et la remise des clés le ${displayDate(state.keysDate, 'fr')}, ou à toute autre date à convenir ensemble.`
+    : `${coTenant ? 'Nous restons' : 'Je reste'} à votre disposition afin de convenir d’un rendez-vous pour l’état des lieux de sortie et la remise des clés.`;
+
+  const depositLine = `Conformément à l’article 22 de la loi du 6 juillet 1989, le dépôt de garantie devra être restitué dans le délai légal d’un mois (en cas de conformité avec l’état des lieux d’entrée) ou de deux mois à compter de la restitution des clés.`;
+
+  const closing = `${coTenant ? 'Nous vous prions' : 'Je vous prie'} d’agréer, ${state.salutation} l’expression de ${coTenant ? 'nos' : 'mes'} salutations distinguées.`;
+
+  const signatureNames = coTenant ? `${tenant} & ${coTenant}` : tenant;
+
+  return {
+    senderBlock: `${senderNames}\n${propAddr}\n${propCity}`,
+    recipientBlock: `${landlord}\n${landlordAddr}\n${landlordCity}`,
+    deliveryHeading,
+    placeDate: `À ${cityOnly}, le ${todayFormatted}`,
+    subject: `Objet : Résiliation du bail d’habitation — Congé avec préavis de ${monthsWords}`,
+    salutation: state.salutation,
+    paragraphs: [p1, p2 + endLine, keysLine, depositLine, closing],
+    signBlock: `Fait à ${cityOnly}, le ${todayFormatted}\n\nSignature :\n${signatureNames}`
+  };
+}
+
+function letterPlainText() {
+  const doc = buildLetterText();
+  return [
+    doc.senderBlock,
+    '',
+    doc.recipientBlock,
+    '',
+    doc.deliveryHeading,
+    doc.placeDate,
+    '',
+    doc.subject,
+    '',
+    doc.salutation,
+    '',
+    ...doc.paragraphs.flatMap(p => [p, '']),
+    doc.signBlock
+  ].join('\n');
+}
+
+function renderLetter() {
+  const sheet = el('letterSheet');
+  const doc = buildLetterText();
+  sheet.replaceChildren();
+
+  const makeDiv = (cls, text) => {
+    const d = document.createElement('div');
+    d.className = cls;
+    d.textContent = text;
+    return d;
+  };
+
+  const body = document.createElement('div');
+  body.className = 'letter-body';
+  for (const text of doc.paragraphs) {
+    const p = document.createElement('p');
+    p.textContent = text;
+    body.append(p);
+  }
+
+  sheet.append(
+    makeDiv('letter-sender', doc.senderBlock),
+    makeDiv('letter-recipient', doc.recipientBlock),
+    makeDiv('letter-meta', doc.deliveryHeading),
+    makeDiv('letter-place-date', doc.placeDate),
+    makeDiv('letter-subject', doc.subject),
+    makeDiv('letter-body-salutation', doc.salutation),
+    body,
+    makeDiv('letter-sign', doc.signBlock)
+  );
+}
+
+function renderCalculator() {
+  const code = currentLang();
+  const t = messages[code];
+  const isMeuble = state.bail === 'meuble';
+
+  el('bailVide').setAttribute('aria-pressed', String(!isMeuble));
+  el('bailMeuble').setAttribute('aria-pressed', String(isMeuble));
+
+  el('modeLrar').setAttribute('aria-pressed', String(state.mode === 'lrar'));
+  el('modeHand').setAttribute('aria-pressed', String(state.mode === 'main'));
+  el('modeBailiff').setAttribute('aria-pressed', String(state.mode === 'huissier'));
+
+  const motifSelect = el('motif');
+  motifSelect.value = state.motif;
+  motifSelect.disabled = isMeuble;
+  el('furnishedHint').hidden = !isMeuble;
+  el('zoneHelperField').hidden = isMeuble;
+
+  const zoneQuery = el('zoneQuery');
+  if (zoneQuery.value !== state.zoneQuery) zoneQuery.value = state.zoneQuery;
+  const effectiveZoneQuery = state.zoneQuery.trim() || state.propertyCity.trim();
+  const match = checkZoneTendue(effectiveZoneQuery);
+  const zoneStatus = el('zoneStatus');
+  zoneStatus.dataset.match = match;
+  zoneStatus.textContent = match === 'yes'
+    ? t.zoneMatchYes
+    : match === 'unknown'
+      ? t.zoneMatchUnknown
+      : t.zoneMatchEmpty;
+
+  el('receiptDate').value = state.receiptDate;
+
+  const notice = computeNotice();
+  const badge = el('noticeBadge');
+  badge.dataset.months = String(notice.months);
+  badge.textContent = notice.months === 1 ? t.resultDuration1 : t.resultDuration3;
+  el('legalBasis').textContent = notice.article;
+  el('endDateDisplay').textContent = displayDate(notice.endDate, code);
+
+  if (state.mode === 'lrar') {
+    const sendIso = subtractBusinessDays(state.receiptDate, 3);
+    el('sendByDisplay').textContent = t.resultSendPostal.replace('{date}', displayDate(sendIso, code));
+  } else {
+    el('sendByDisplay').textContent = t.resultSendSameDay;
+  }
+
+  if (isMeuble) {
+    el('proofNote').textContent = t.resultProofNone;
+  } else {
+    const m = MOTIFS[state.motif] || MOTIFS.none;
+    el('proofNote').textContent = code === 'fr' ? m.proofFr : m.proofEn;
+  }
+}
+
+function syncFormInputs() {
+  for (const key of [
+    'tenantName', 'coTenantName', 'propertyAddr', 'propertyCity',
+    'landlordName', 'landlordAddr', 'landlordCity', 'leaseDate', 'keysDate', 'salutation'
+  ]) {
+    const node = el(key);
+    if (node && node.value !== state[key]) node.value = state[key];
+  }
+}
+
+function renderAll() {
+  renderCalculator();
+  syncFormInputs();
+  renderLetter();
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle + ' (FR)';
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) el(id).setAttribute('aria-label', t[id]);
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  for (const node of document.querySelectorAll('[data-placeholder]')) {
+    const key = node.dataset.placeholder;
+    if (Object.hasOwn(t, key)) node.setAttribute('placeholder', t[key]);
+  }
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'fr-preavis-lettre', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  renderAll();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem(LANG_STORAGE_KEY, choice);
+    else localStorage.removeItem(LANG_STORAGE_KEY);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => {
+  if (!choice) translate();
+});
+
+el('help').onclick = () => dialog.showModal();
+
+// Calculator event wiring
+el('bailVide').onclick = () => { state.bail = 'vide'; saveState(); renderAll(); };
+el('bailMeuble').onclick = () => { state.bail = 'meuble'; saveState(); renderAll(); };
+el('motif').onchange = e => { state.motif = e.target.value; saveState(); renderAll(); };
+el('zoneQuery').oninput = e => { state.zoneQuery = e.target.value; saveState(); renderCalculator(); };
+
+el('modeLrar').onclick = () => { state.mode = 'lrar'; saveState(); renderAll(); };
+el('modeHand').onclick = () => { state.mode = 'main'; saveState(); renderAll(); };
+el('modeBailiff').onclick = () => { state.mode = 'huissier'; saveState(); renderAll(); };
+
+el('receiptDate').onchange = e => {
+  if (parseISODate(e.target.value)) {
+    state.receiptDate = e.target.value;
+    saveState();
+    renderAll();
+  }
+};
+el('setToday').onclick = () => {
+  state.receiptDate = todayISO(0);
+  saveState();
+  renderAll();
+};
+
+// Form input wiring
+for (const key of [
+  'tenantName', 'coTenantName', 'propertyAddr', 'propertyCity',
+  'landlordName', 'landlordAddr', 'landlordCity', 'leaseDate', 'keysDate', 'salutation'
+]) {
+  const node = el(key);
+  if (!node) continue;
+  const ev = node.tagName === 'SELECT' || node.type === 'date' ? 'change' : 'input';
+  node.addEventListener(ev, () => {
+    state[key] = node.value;
+    saveState();
+    if (key === 'propertyCity') renderCalculator();
+    renderLetter();
+  });
+}
+
+el('loadSample').onclick = () => {
+  state = {
+    ...state,
+    tenantName: 'Camille Laurent',
+    coTenantName: '',
+    propertyAddr: '14 rue Oberkampf, Appt 4',
+    propertyCity: '75011 Paris',
+    landlordName: 'Agence Bastille Immobilier',
+    landlordAddr: '28 boulevard Voltaire',
+    landlordCity: '75011 Paris',
+    leaseDate: '2023-09-01',
+    keysDate: '',
+    salutation: 'Madame, Monsieur,'
+  };
+  saveState();
+  renderAll();
+  showToast(messages[currentLang()].sampleLoadedToast);
+};
+
+el('reset').onclick = () => {
+  const previous = { ...state };
+  state = defaultState();
+  saveState();
+  renderAll();
+  showToast(messages[currentLang()].clearedToast, { undo: previous });
+};
+
+toastUndo.onclick = () => {
+  if (!undoSnapshot) return;
+  state = { ...undoSnapshot };
+  saveState();
+  renderAll();
+  hideToast();
+};
+
+async function copyText(text) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {}
+  }
+  return false;
+}
+
+el('copyLetter').onclick = async () => {
+  const t = messages[currentLang()];
+  const ok = await copyText(letterPlainText());
+  showToast(ok ? t.copiedToast : t.copyFailedToast);
+};
+
+el('printLetter').onclick = () => {
+  window.print();
+};
+
+function shareRuleUrl() {
+  const base = location.protocol === 'file:'
+    ? 'https://peterkuo.github.io/fr-preavis-lettre/'
+    : location.origin + location.pathname;
+  const hash = new URLSearchParams({
+    bail: state.bail,
+    motif: state.motif,
+    mode: state.mode
+  }).toString();
+  return `${base}#${hash}`;
+}
+
+el('shareConfig').onclick = async () => {
+  const code = currentLang();
+  const t = messages[code];
+  const notice = computeNotice();
+  const duration = notice.months === 1 ? t.resultDuration1 : t.resultDuration3;
+  const url = shareRuleUrl();
+  const summary = code === 'fr'
+    ? `Préavis bail ${state.bail === 'meuble' ? 'meublé' : 'vide'} : ${duration} (${notice.article}) — ${url}`
+    : `France lease notice (${state.bail === 'meuble' ? 'furnished' : 'unfurnished'}): ${duration} (${notice.article}) — ${url}`;
+
+  if (typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ title: t.appTitle, text: summary, url });
+      showToast(t.sharedToast);
+      return;
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+    }
+  }
+  const ok = await copyText(summary);
+  showToast(ok ? t.shareCopiedToast : t.copyFailedToast);
+};
+
+el('copyLink').onclick = async () => {
+  const t = messages[currentLang()];
+  const ok = await copyText(shareRuleUrl());
+  showToast(ok ? t.linkCopiedToast : t.copyFailedToast);
+};
+
+// Keyboard shortcut: ? opens Help when not typing in an input/select/textarea
+document.addEventListener('keydown', e => {
+  if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      e.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+// Safe escape hatch for unexpected uncaught runtime errors
+window.addEventListener('error', () => {
+  try { showToast('Unexpected error — reload or clear draft if needed.'); } catch {}
+});
+
+function hasUnsavedDraft() {
+  return Boolean(
+    state.tenantName.trim() ||
+    state.coTenantName.trim() ||
+    state.propertyAddr.trim() ||
+    state.landlordName.trim() ||
+    state.landlordAddr.trim()
+  );
+}
+
+loadState();
+translate();
+</script>
+</body>
+</html>

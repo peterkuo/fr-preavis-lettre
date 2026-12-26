@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Determine 1-month (Zone Tendue / statutory grounds) vs 3-month French rental notice under Loi Alur and generate a formal LRAR termination letter offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="France Lease Notice &amp; LRAR Letter (FR)">
+  <meta property="og:description" content="Determine 1-month vs 3-month French rental notice under Loi Alur and print a formal Lettre de congé for LRAR.">
+  <title>France Lease Notice (FR)</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main data-region="FR">
+    <header class="topbar">
+      <div class="brand">
+        <strong data-text="appTitle">France Lease Notice</strong>
+        <span class="meta-line" dir="ltr"><small id="version"></small> <small class="byline">by TaiOne</small></span>
+      </div>
+      <div class="header-tools">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <p class="region-pill" data-text="regionTag">France · Loi du 6 juillet 1989 (Loi Alur) · Main residence</p>
+
+    <div class="workspace">
+      <div class="controls-col">
+        <section class="card" aria-labelledby="calcHeading">
+          <h2 id="calcHeading" data-text="calcHeading">1. Notice period (Préavis)</h2>
+
+          <div class="field">
+            <span class="field-label" data-text="leaseTypeLabel">Lease type</span>
+            <div class="seg-group" role="group" aria-labelledby="leaseTypeLabelRef">
+              <span id="leaseTypeLabelRef" class="sr-only" data-text="leaseTypeLabel">Lease type</span>
+              <button id="bailVide" type="button" class="seg-btn" aria-pressed="true" data-text="leaseUnfurnished">Unfurnished (Vide)</button>
+              <button id="bailMeuble" type="button" class="seg-btn" aria-pressed="false" data-text="leaseFurnished">Furnished (Meublé)</button>
+            </div>
+          </div>
+
+          <div class="field" id="motifField">
+            <label class="field-label" for="motif" data-text="motifLabel">Reduced-notice ground (1 month)</label>
+            <select id="motif">
+              <option value="none" data-text="motifNone">Standard notice (no reduced ground — 3 months)</option>
+              <option value="zone_tendue" data-text="motifZoneTendue">Zone tendue (high-demand municipality)</option>
+              <option value="first_job" data-text="motifFirstJob">First job (Premier emploi)</option>
+              <option value="transfer" data-text="motifTransfer">Job transfer (Mutation professionnelle)</option>
+              <option value="job_loss" data-text="motifJobLoss">Involuntary job loss (Perte d’emploi)</option>
+              <option value="new_job" data-text="motifNewJobAfterLoss">New job after job loss (Nouvel emploi)</option>
+              <option value="health" data-text="motifHealth">Health condition (Certificat médical)</option>
+              <option value="rsa_aah" data-text="motifRsaAah">RSA or AAH benefit recipient</option>
+              <option value="social_housing" data-text="motifSocialHousing">Social housing allocation (Logement social)</option>
+              <option value="violence" data-text="motifDomesticViolence">Domestic violence protection order</option>
+            </select>
+            <p id="furnishedHint" class="hint-text" hidden data-text="furnishedAutoHint">Furnished main residences always require a 1-month notice (Art. 25-8), with no justification needed.</p>
+          </div>
+
+          <div class="field" id="zoneHelperField">
+            <label class="field-label" for="zoneQuery" data-text="zoneHelperLabel">Quick Zone Tendue check (optional city or postal code)</label>
+            <input id="zoneQuery" type="text" autocomplete="off" data-placeholder="zoneHelperPlaceholder" placeholder="e.g. 75011, Lyon, Bordeaux…">
+            <p id="zoneStatus" class="hint-text"></p>
+          </div>
+
+          <div class="field">
+            <span class="field-label" data-text="deliveryLabel">Delivery method</span>
+            <div class="seg-group seg-three" role="group" aria-labelledby="deliveryLabelRef">
+              <span id="deliveryLabelRef" class="sr-only" data-text="deliveryLabel">Delivery method</span>
+              <button id="modeLrar" type="button" class="seg-btn" aria-pressed="true" data-text="deliveryLrar">Registered mail (LRAR)</button>
+              <button id="modeHand" type="button" class="seg-btn" aria-pressed="false" data-text="deliveryHand">Hand delivery (récépissé)</button>
+              <button id="modeBailiff" type="button" class="seg-btn" aria-pressed="false" data-text="deliveryBailiff">Bailiff (Commissaire de justice)</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="receiptDate" data-text="receiptDateLabel">Expected landlord receipt date</label>
+            <div class="date-row">
+              <input id="receiptDate" type="date">
+              <button id="setToday" type="button" class="secondary-btn" data-text="todayBtn">Today</button>
+            </div>
+          </div>
+
+          <div id="resultCard" class="result-card" aria-live="polite">
+            <div class="result-top">
+              <output id="noticeBadge" class="notice-badge">3 months</output>
+              <span id="legalBasis" class="legal-basis">Art. 15 I · Loi 89-462</span>
+            </div>
+            <dl class="result-grid">
+              <div>
+                <dt data-text="resultEndLabel">End of notice period</dt>
+                <dd id="endDateDisplay" class="num-val">—</dd>
+              </div>
+              <div>
+                <dt data-text="resultSendByLabel">Suggested send date</dt>
+                <dd id="sendByDisplay" class="num-val">—</dd>
+              </div>
+            </dl>
+            <p class="proof-row"><strong data-text="resultProofLabel">Required proof (justificatif)</strong>: <span id="proofNote"></span></p>
+            <p class="hint-text" data-text="resultProrataNote"></p>
+            <p class="disclaimer" data-text="disclaimerShort"></p>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="letterFormHeading">
+          <div class="section-head">
+            <h2 id="letterFormHeading" data-text="letterFormHeading">2. Parties &amp; property details</h2>
+            <div class="mini-actions">
+              <button id="loadSample" type="button" class="secondary-btn" data-text="loadSample">Load sample</button>
+              <button id="reset" type="button" class="danger-ghost-btn" data-text="clear">Clear</button>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <label class="field">
+              <span class="field-label" data-text="tenantNameLabel">Tenant full name</span>
+              <input id="tenantName" type="text" data-placeholder="tenantNamePlaceholder" placeholder="Camille Laurent">
+            </label>
+            <label class="field">
+              <span class="field-label" data-text="coTenantLabel">Co-tenant (optional)</span>
+              <input id="coTenantName" type="text" data-placeholder="coTenantPlaceholder" placeholder="Alex Martin">
+            </label>
+            <label class="field field-wide">
+              <span class="field-label" data-text="propertyAddrLabel">Rented property street address</span>
+              <input id="propertyAddr" type="text" data-placeholder="propertyAddrPlaceholder" placeholder="14 rue Oberkampf, Appt 4">
+            </label>
+            <label class="field">
+              <span class="field-label" data-text="propertyCityLabel">Property postal code &amp; city</span>
+              <input id="propertyCity" type="text" data-placeholder="propertyCityPlaceholder" placeholder="75011 Paris">
+            </label>
+            <label class="field">
+              <span class="field-label" data-text="leaseDateLabel">Lease start date (optional)</span>
+              <input id="leaseDate" type="date">
+            </label>
+            <label class="field field-wide">
+              <span class="field-label" data-text="landlordNameLabel">Landlord or agency name</span>
+              <input id="landlordName" type="text" data-placeholder="landlordNamePlaceholder" placeholder="Agence Bastille Immobilier">
+            </label>
+            <label class="field field-wide">
+              <span class="field-label" data-text="landlordAddrLabel">Landlord / agency street address</span>
+              <input id="landlordAddr" type="text" data-placeholder="landlordAddrPlaceholder" placeholder="28 boulevard Voltaire">
+            </label>
+            <label class="field">
+              <span class="field-label" data-text="landlordCityLabel">Landlord postal code &amp; city</span>
+              <input id="landlordCity" type="text" data-placeholder="landlordCityPlaceholder" placeholder="75011 Paris">
+            </label>
+            <label class="field">
+              <span class="field-label" data-text="keysDateLabel">Preferred key handover (optional)</span>
+              <input id="keysDate" type="date">
+            </label>
+            <label class="field">
+              <span class="field-label" data-text="salutationLabel">Recipient greeting</span>
+              <select id="salutation">
+                <option value="Madame, Monsieur," data-text="salutationBoth">Madame, Monsieur,</option>
+                <option value="Madame," data-text="salutationMadam">Madame,</option>
+                <option value="Monsieur," data-text="salutationSir">Monsieur,</option>
+              </select>
+            </label>
+          </div>
+        </section>
+      </div>
+
+      <div class="letter-col">
+        <section class="card letter-card" aria-labelledby="previewHeading">
+          <div class="letter-head">
+            <h2 id="previewHeading" data-text="previewHeading">3. Formal LRAR letter (ready to send)</h2>
+            <p class="hint-text" data-text="letterLanguageNote">Kept in formal French as required by French landlords and agencies.</p>
+          </div>
+
+          <article id="letterSheet" class="letter-sheet" lang="fr" dir="ltr" aria-live="polite"></article>
+
+          <div class="action-bar">
+            <button id="copyLetter" type="button" class="primary-btn" data-text="copyBtn">Copy letter</button>
+            <button id="printLetter" type="button" class="secondary-btn" data-text="printBtn">Print / PDF</button>
+            <button id="shareConfig" type="button" class="secondary-btn" data-text="shareBtn">Share rule</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <div class="help-section">
+      <h3 data-text="helpLegalTitle">Legal rules &amp; deadlines (France)</h3>
+      <p data-text="helpLegalBody"></p>
+      <h3 data-text="helpLrarTitle">How notice dates work</h3>
+      <p data-text="helpLrarBody"></p>
+      <h3 data-text="helpPrivacyTitle">100% local &amp; zero upload</h3>
+      <p data-text="helpPrivacyBody"></p>
+      <h3 data-text="helpShortcutsTitle">Share rule &amp; multi-property use</h3>
+      <p data-text="helpShortcutsBody"></p>
+      <button id="copyLink" type="button" class="secondary-btn" data-text="copyLinkBtn">Copy current rule link</button>
+      <h3 data-text="helpDisclaimerTitle">Disclaimer</h3>
+      <p data-text="helpDisclaimerBody"></p>
+    </div>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="fr-preavis-lettre.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=fr-preavis-lettre&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" hidden data-text="undoBtn">Undo</button>
+  </div>
+</body>
+</html>

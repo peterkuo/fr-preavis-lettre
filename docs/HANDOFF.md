@@ -42,3 +42,5 @@ node ..\webapp-kit\tools\stability-smoke.mjs fr-preavis-lettre
 - `stability-smoke.mjs fr-preavis-lettre`：5/5 gates PASS。
 - 無頭瀏覽器 E2E + 雙視窗（`1280×800`、`390×844`）Hit-Test：26/26 可見控件無溢位、無遮擋、手機按鈕 `>= 44×44px`；實測 `3 mois` ↔ `1 mois`、載入範例、`localStorage` 重整還原、Clear + Undo、切換 `fr`/`en` 與 `file://` 離線單檔皆通過且 0 筆錯誤。
 - 待實測：iPhone/iPad Safari 與 Android Chrome 實機加入主畫面與 `@media print` 列印 PDF 排版。
+
+- 2026-12-27 (v002): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。

@@ -122,7 +122,8 @@ const messages = {
     "helpShortcutsTitle": "Share rule & multi-property use",
     "helpShortcutsBody": "Copy a link containing only your lease type and notice ground (never personal names or addresses). On iPhone/iPad, adding multiple home screen shortcuts keeps separate local drafts.",
     "helpDisclaimerTitle": "Disclaimer",
-    "helpDisclaimerBody": "This tool provides local estimation and a standard template for informational purposes only. It is not formal legal advice. Verify your municipality on service-public.fr/simulateur/calcul/zones-tendues."
+    "helpDisclaimerBody": "This tool provides local estimation and a standard template for informational purposes only. It is not formal legal advice. Verify your municipality on service-public.fr/simulateur/calcul/zones-tendues.",
+    "shareApp": "Share this app"
   },
   "fr": {
     "name": "Français",
@@ -243,7 +244,8 @@ const messages = {
     "helpShortcutsTitle": "Liens directs & multi-dossiers",
     "helpShortcutsBody": "Vous pouvez copier un lien contenant uniquement le type de bail et le motif (sans aucune donnée personnelle). Sur iPhone/iPad, ajouter plusieurs raccourcis sur l’écran d’accueil permet de garder des brouillons distincts.",
     "helpDisclaimerTitle": "Avertissement",
-    "helpDisclaimerBody": "Outil local fourni à titre indicatif uniquement, ne constituant pas un avis juridique officiel. Vérifiez l’éligibilité exacte de votre commune sur service-public.fr/simulateur/calcul/zones-tendues."
+    "helpDisclaimerBody": "Outil local fourni à titre indicatif uniquement, ne constituant pas un avis juridique officiel. Vérifiez l’éligibilité exacte de votre commune sur service-public.fr/simulateur/calcul/zones-tendues.",
+    "shareApp": "Partager cette app"
   }
 };
 
